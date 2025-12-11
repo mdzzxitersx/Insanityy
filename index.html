@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Insanity Panel V5</title>
+
+<style>
+:root{
+  --neon:#00ff6a;
+  --neon2:#29ffa0;
+  --glass:rgba(255,255,255,0.05);
+  --border:rgba(0,255,120,0.25);
+  --bg:#000;
+  font-family:Inter,system-ui,-apple-system;
+}
+
+html,body{
+  margin:0; padding:0;
+  height:100%; overflow:hidden;
+  background:var(--bg);
+  color:white;
+}
+
+/* Background Mesh */
+#mesh{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+}
+
+/* LOGIN CONTAINER */
+.center{
+  position:relative;
+  z-index:5;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.loginBox{
+  width:360px;
+  background:rgba(0,0,0,0.5);
+  backdrop-filter:blur(10px);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:22px;
+  box-shadow:0 0 40px rgba(0,255,120,0.06);
+}
+
+.title{
+  font-size:24px;
+  font-weight:900;
+  text-align:center;
+  color:var(--neon);
+  margin-bottom:14px;
+}
+
+.label{
+  font-size:13px;
+  opacity:.8;
+  margin:6px 0 4px;
+}
+
+.input{
+  width:100%;
+  padding:10px;
+  border-radius:10px;
+  border:none;
+  color:white;
+  background:rgba(255,255,255,0.12);
+  outline:none;
+}
+
+.btn{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:900;
+  margin-top:12px;
+  transition:.2s;
+}
+
+.btn-primary{
+  background:linear-gradient(90deg,var(--neon),var(--neon2));
+  color:#001f10;
+  box-shadow:0 0 22px rgba(0,255,120,0.35);
+}
+
+#errorMsg{
+  color:#ff7380;
+  margin-top:8px;
+  font-weight:700;
+  display:none;
+}
+
+/* PANEL */
+#panel{
+  display:none;
+  position:relative;
+  z-index:5;
+  width:90%;
+  max-width:900px;
+  margin:auto;
+  margin-top:20px;
+  background:rgba(0,0,0,0.45);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:20px;
+  backdrop-filter:blur(10px);
+  box-shadow:0 0 50px rgba(0,255,120,0.08);
+}
+
+.block{
+  margin-bottom:22px;
+}
+
+.block-title{
+  font-size:18px;
+  font-weight:900;
+  color:var(--neon2);
+  margin-bottom:8px;
+}
+
+.range{
+  width:100%;
+}
+
+.num{
+  margin-top:6px;
+  font-weight:900;
+  color:var(--neon);
+}
+
+.sensiBtn{
+  padding:12px;
+  text-align:center;
+  background:rgba(255,255,255,0.08);
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:700;
+  transition:.2s;
+}
+
+.sensiBtn.active{
+  background:rgba(0,255,120,0.34);
+}
+
+/* Loading Overlay */
+#overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.8);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:999;
+}
+
+.loadBox{
+  width:260px;
+  padding:18px;
+  background:rgba(0,0,0,0.45);
+  border:1px solid var(--border);
+  border-radius:14px;
+  text-align:center;
+  backdrop-filter:blur(10px);
+}
+
+.loadTitle{
+  font-size:18px;
+  font-weight:900;
+  color:var(--neon);
+}
+
+.progress{
+  width:100%;
+  height:10px;
+  background:rgba(255,255,255,0.1);
+  border-radius:999px;
+  overflow:hidden;
+  margin-top:12px;
+}
+
+#progBar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--neon),var(--neon2));
+  transition:.2s;
+}
+
+/* Toast */
+#toast{
+  position:fixed;
+  bottom:22px;
+  left:50%;
+  transform:translateX(-50%);
+  background:linear-gradient(90deg,var(--neon),var(--neon2));
+  padding:12px 20px;
+  border-radius:10px;
+  color:#001f10;
+  font-weight:900;
+  display:none;
+  z-index:900;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="mesh"></canvas>
+
+<div class="center" id="loginPage">
+  <div class="loginBox">
+    <div class="title">INSANITY PANEL</div>
+
+    <div class="label">Username</div>
+    <input id="u" class="input" placeholder="mdzz">
+
+    <div class="label">Password</div>
+    <input id="p" type="password" class="input" placeholder="14">
+
+    <div class="label">License Key</div>
+    <input id="k" class="input" placeholder="bebas">
+
+    <button id="loginBtn" class="btn btn-primary">LOGIN</button>
+
+    <div id="errorMsg"></div>
+  </div>
+</div>
+<div id="panel">
+
+  <!-- POINTER SPEED -->
+  <div class="block">
+    <div class="block-title">Pointer Speed</div>
+    <input type="range" id="ptr" min="100" max="500" value="250" class="range">
+    <div class="num" id="ptrVal">2.50</div>
+  </div>
+
+  <!-- AIM HEAD -->
+  <div class="block">
+    <div class="block-title">Aim Head</div>
+    <input type="range" id="head" min="10" max="80" value="40" class="range">
+    <div class="num" id="headVal">40</div>
+  </div>
+
+  <!-- DELETE CACHE -->
+  <div class="block">
+    <div class="block-title">Deleted Cache</div>
+    <button id="delCache" class="btn btn-ghost">Hapus Cache Panel</button>
+  </div>
+
+  <!-- BOOST & TOUCH DELAY -->
+  <div class="block">
+    <div class="block-title">Performance Tools</div>
+    <button id="boost" class="btn btn-primary">Boost Performance</button>
+    <button id="reduceTouch" class="btn btn-ghost" style="margin-top:10px">Reduce Touch Delay</button>
+  </div>
+
+  <!-- HIGH SENSI & RECOIL -->
+  <div class="block">
+    <div class="block-title">Sensitivity Tools</div>
+    <button id="highSensi" class="btn btn-primary">High Sensitivity</button>
+    <button id="recoil" class="btn btn-ghost" style="margin-top:10px">Reduce Recoil</button>
+  </div>
+
+  <!-- SENSI PRESETS -->
+  <div class="block">
+    <div class="block-title">Presets Sensitivity</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+      <div class="sensiBtn" data-s="1">Sensi x1</div>
+      <div class="sensiBtn" data-s="2">Sensi x2</div>
+      <div class="sensiBtn" data-s="3">Sensi x3</div>
+      <div class="sensiBtn" data-s="4">Sensi x4</div>
+      <div class="sensiBtn" data-s="5">Sensi x5</div>
+    </div>
+  </div>
+
+  <!-- APPLY & RESET -->
+  <div class="block">
+    <button id="apply" class="btn btn-primary">APPLY</button>
+    <button id="reset" class="btn btn-ghost">RESET</button>
+  </div>
+
+  <!-- DEVICE INFO -->
+  <div class="block">
+    <div class="block-title">Device Information</div>
+    <div id="devInfo" style="font-size:14px;opacity:0.8"></div>
+  </div>
+
+  <!-- LOGS -->
+  <div class="block">
+    <div class="block-title">Logs</div>
+    <div id="logs" style="
+      height:140px;
+      overflow:auto;
+      background:rgba(255,255,255,0.06);
+      padding:12px;
+      border-radius:10px;
+      font-size:14px;
+    "></div>
+  </div>
+
+  <!-- LOGO CUSTOM -->
+  <div class="block">
+    <div class="block-title">Custom Logo</div>
+    <button id="pasteLogo" class="btn btn-primary">Paste Logo Base64</button>
+    <div id="logoPreview" style="
+      margin-top:14px;
+      width:80px; height:80px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,0.08);
+      background-size:cover;
+    "></div>
+  </div>
+
+</div>
+<!-- ========== BAGIAN 3: SCRIPT ========== -->
+<script>
+/* ---------- BACKGROUND MESH (safe, smooth) ---------- */
+const canvas = document.getElementById('mesh');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = innerWidth, H = canvas.height = innerHeight;
+window.addEventListener('resize', ()=>{ W = canvas.width = innerWidth; H = canvas.height = innerHeight; initMesh(); });
+
+let nodes = [];
+function initMesh(){
+  nodes = [];
+  const count = Math.max(40, Math.round((W*H)/90000)); // scale with area
+  for(let i=0;i<count;i++){
+    nodes.push({
+      x: Math.random()*W,
+      y: Math.random()*H,
+      vx: (Math.random()-0.5)*0.7,
+      vy: (Math.random()-0.5)*0.7,
+      r: 1 + Math.random()*2
+    });
+  }
+}
+initMesh();
+
+function drawMesh(){
+  ctx.clearRect(0,0,W,H);
+  // subtle background fill
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'rgba(0,0,0,0.55)');
+  g.addColorStop(1,'rgba(0,0,0,0.45)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,W,H);
+
+  // draw connections
+  for(let i=0;i<nodes.length;i++){
+    const a = nodes[i];
+    a.x += a.vx; a.y += a.vy;
+    if(a.x < -10) a.x = W+10;
+    if(a.x > W+10) a.x = -10;
+    if(a.y < -10) a.y = H+10;
+    if(a.y > H+10) a.y = -10;
+
+    // draw small glow
+    const glow = ctx.createRadialGradient(a.x,a.y,0,a.x,a.y,a.r*6);
+    glow.addColorStop(0, 'rgba(0,255,120,0.16)');
+    glow.addColorStop(1, 'rgba(0,255,120,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(a.x,a.y,a.r*1.8,0,Math.PI*2); ctx.fill();
+
+    for(let j=i+1;j<nodes.length;j++){
+      const b = nodes[j];
+      const dx = a.x - b.x, dy = a.y - b.y;
+      const dist2 = dx*dx + dy*dy;
+      const maxd = 160;
+      if(dist2 < maxd*maxd){
+        const alpha = (1 - Math.sqrt(dist2)/(maxd)) * 0.14;
+        ctx.strokeStyle = `rgba(0,255,120,${alpha})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawMesh);
+}
+drawMesh();
+
+/* ---------- AUDIO (soft click + success + fail) ---------- */
+let audioCtx = null;
+function ensureAudio(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ audioCtx = null; }
+  }
+}
+function playSoftClick(){
+  ensureAudio(); if(!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(660, now);
+  g.gain.setValueAtTime(0.035, now);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(now); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.06); o.stop(now + 0.07);
+}
+function playSuccess(){
+  ensureAudio(); if(!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const o1 = audioCtx.createOscillator(), g1 = audioCtx.createGain();
+  const o2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
+  o1.type='sine'; o2.type='sine';
+  o1.frequency.setValueAtTime(880, now); g1.gain.setValueAtTime(0.06, now);
+  o2.frequency.setValueAtTime(1180, now + 0.06); g2.gain.setValueAtTime(0.035, now + 0.06);
+  o1.connect(g1); g1.connect(audioCtx.destination); o2.connect(g2); g2.connect(audioCtx.destination);
+  o1.start(now); o1.stop(now + 0.16); o2.start(now + 0.06); o2.stop(now + 0.22);
+}
+function playFail(){
+  ensureAudio(); if(!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type='triangle'; o.frequency.setValueAtTime(220, now); g.gain.setValueAtTime(0.12, now);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(now); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12); o.stop(now + 0.12);
+}
+
+/* ---------- HELPERS: toast, overlay, logs ---------- */
+function toast(msg, ok=true){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = ok ? 'linear-gradient(90deg,var(--neon),var(--neon2))' : 'linear-gradient(90deg,#ff7b8a,#ff5c6b)';
+  t.style.display = 'block';
+  setTimeout(()=> t.style.display='none', 1600);
+}
+function writeLog(msg){
+  const el = document.getElementById('logs');
+  const d = document.createElement('div');
+  d.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+  el.prepend(d);
+}
+
+/* overlay progress util */
+function showOverlay(title='Processing...', ms=1000, cb){
+  const ov = document.getElementById('overlay');
+  const prog = document.getElementById('progBar');
+  document.querySelector('.loadTitle')?.replaceWith(Object.assign(document.createElement('div'),{className:'loadTitle',textContent:title}));
+  ov.style.display = 'flex'; prog.style.width = '0%';
+  let p = 0;
+  const step = Math.max(8, Math.round(ms/10));
+  const iv = setInterval(()=>{ p += Math.random()*step; if(p>100) p=100; prog.style.width = p + '%'; if(p>=100){ clearInterval(iv); setTimeout(()=>{ ov.style.display='none'; if(cb) cb(); }, 320); } }, Math.max(30, Math.round(ms/12)));
+}
+
+/* ---------- DEVICE FINGERPRINT + BIND (client local) ---------- */
+async function sha256hex(str){
+  const enc = new TextEncoder().encode(str);
+  const h = await crypto.subtle.digest('SHA-256', enc);
+  return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function deviceFingerprint(){
+  const parts = [
+    navigator.userAgent || '',
+    navigator.platform || '',
+    screen.width + 'x' + screen.height,
+    navigator.hardwareConcurrency || '1',
+    navigator.deviceMemory || ''
+  ];
+  return await sha256hex(parts.join('||'));
+}
+
+/* ---------- LOGIN FLOW ---------- */
+const loginBtn = document.getElementById('loginBtn');
+const uField = document.getElementById('u');
+const pField = document.getElementById('p');
+const kField = document.getElementById('k');
+const loginPage = document.getElementById('loginPage');
+const panel = document.getElementById('panel');
+const errorMsg = document.getElementById('errorMsg');
+
+loginBtn.addEventListener('click', async ()=>{
+  ensureAudio();
+  const u = (uField.value||'').trim();
+  const p = (pField.value||'').trim();
+  const k = (kField.value||'').trim();
+  if(!u || !p || !k){
+    errorMsg.textContent = 'Semua kolom wajib diisi'; errorMsg.style.display='block'; playFail(); toast('Isi semua kolom', false); return;
+  }
+  if(u !== 'mdzz' || p !== '14'){
+    errorMsg.textContent = 'Username/password salah'; errorMsg.style.display='block'; playFail(); toast('Login gagal', false); writeLog('Login gagal (credential)'); return;
+  }
+  // bind key locally
+  const fp = await deviceFingerprint();
+  const slot = 'insanity_bind_' + k;
+  const prev = localStorage.getItem(slot);
+  if(prev){
+    try{
+      const rec = JSON.parse(prev);
+      if(rec.fp !== fp){
+        errorMsg.textContent = 'License key sudah terikat di device lain'; errorMsg.style.display='block'; playFail(); toast('Key bound di device lain', false); writeLog('Login gagal (key bound elsewhere)'); return;
+      }
+    }catch(e){}
+  } else {
+    localStorage.setItem(slot, JSON.stringify({fp:fp, boundAt: new Date().toISOString()}));
+  }
+  // success
+  errorMsg.style.display='none';
+  loginPage.style.display='none';
+  panel.style.display='block';
+  playSuccess(); toast('Login sukses', true); writeLog('Login sukses, key bound: '+k);
+  // restore state if any
+  try{
+    const state = JSON.parse(localStorage.getItem('insanity_state_v5')||'{}');
+    if(state.pointer) { document.getElementById('ptr').value = Math.round(state.pointer*100); document.getElementById('ptrVal').textContent = state.pointer.toFixed(2); }
+    if(state.head) { document.getElementById('head').value = state.head; document.getElementById('headVal').textContent = state.head; }
+    if(state.logo){ document.getElementById('logoPreview').style.backgroundImage = 'url(data:image/png;base64,'+state.logo+')'; document.getElementById('logoPreview').style.backgroundSize='cover'; }
+  }catch(e){}
+});
+
+/* ---------- DEVICE INFO ---------- */
+(async function fillDeviceInfo(){
+  const info = [
+    ['User Agent', navigator.userAgent],
+    ['Platform', navigator.platform],
+    ['Screen', screen.width + ' x ' + screen.height],
+    ['Cores', navigator.hardwareConcurrency || '—'],
+    ['Memory (GB)', navigator.deviceMemory || '—'],
+    ['Language', navigator.language || '—']
+  ];
+  const el = document.getElementById('devInfo');
+  el.innerHTML = info.map(i=>`<div style="display:flex;justify-content:space-between;padding:6px 0"><div style="opacity:.8">${i[0]}</div><div style="font-weight:800">${i[1]}</div></div>`).join('');
+})();
+
+/* ---------- UI ELEMENTS ---------- */
+const ptr = document.getElementById('ptr'), ptrVal = document.getElementById('ptrVal');
+const head = document.getElementById('head'), headVal = document.getElementById('headVal');
+const delCache = document.getElementById('delCache'), boost = document.getElementById('boost'), reduceTouch = document.getElementById('reduceTouch');
+const highSensi = document.getElementById('highSensi'), recoil = document.getElementById('recoil');
+const sensiBtns = document.querySelectorAll('.sensiBtn');
+const applyBtn = document.getElementById('apply'), resetBtn = document.getElementById('reset');
+const pasteLogoBtn = document.getElementById('pasteLogo'), logoPreview = document.getElementById('logoPreview');
+
+/* slider displays */
+ptr.addEventListener('input', ()=>{ const v=(ptr.value/100).toFixed(2); ptrVal.textContent = v; document.getElementById('ptrVal').textContent = v; });
+head.addEventListener('input', ()=>{ headVal.textContent = head.value; document.getElementById('headVal').textContent = head.value; });
+
+/* button interactions: all UI only, show loading + success */
+delCache.addEventListener('click', async ()=>{
+  playSoftClick();
+  if(!confirm('Hapus cache panel lokal? (Tidak menghapus file game)')) return;
+  showOverlay('Menghapus cache...', 900, ()=>{ 
+    // clear panel-only keys
+    const keys = Object.keys(localStorage).filter(k=>k.startsWith('insanity_') || k.startsWith('insanity_bind_') || k==='insanity_state_v5');
+    for(const kk of keys) localStorage.removeItem(kk);
+    toast('Cache panel dihapus', true); writeLog('Cache lokal dihapus'); playSuccess();
+  });
+});
+
+boost.addEventListener('click', ()=>{
+  playSoftClick(); showOverlay('Boosting performance...', 1200, ()=>{ toast('Boost selesai (simulasi)', true); writeLog('Boost Performance (UI-simulated)'); playSuccess(); });
+});
+
+reduceTouch.addEventListener('click', ()=>{
+  playSoftClick(); showOverlay('Mengurangi touch delay...', 900, ()=>{ toast('Reduce touch diterapkan (simulasi)', true); writeLog('Reduce touch applied (UI-simulated)'); playSuccess(); });
+});
+
+highSensi.addEventListener('click', ()=>{
+  playSoftClick(); showOverlay('Aktifkan High Sensitivity...', 800, ()=>{ toast('High sensitivity aktif (UI)', true); writeLog('High sensitivity toggled'); playSuccess(); });
+});
+
+recoil.addEventListener('click', ()=>{
+  playSoftClick(); showOverlay('Aktifkan Reduce Recoil...', 900, ()=>{ toast('Reduce recoil aktif (UI)', true); writeLog('Reduce recoil toggled'); playSuccess(); });
+});
+
+/* sensi presets */
+sensiBtns.forEach(b=>{
+  b.addEventListener('click', ()=>{
+    playSoftClick();
+    sensiBtns.forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    const s = b.getAttribute('data-s');
+    showOverlay('Mengaplikasikan Sensi x'+s+'...', 700, ()=>{ toast('Sensi x'+s+' applied', true); writeLog('Preset sensi x'+s+' applied'); playSuccess(); });
+  });
+});
+
+/* apply / reset */
+applyBtn.addEventListener('click', ()=>{
+  playSoftClick();
+  // save to local
+  const state = {
+    pointer: (ptr.value/100).toFixed(2),
+    head: head.value,
+    logo: (logoPreview.style.backgroundImage && logoPreview.style.backgroundImage.includes('base64')) ? (logoPreview.style.backgroundImage.split('base64,')[1].replace(/["')]/g,'')) : null,
+    savedAt: new Date().toISOString()
+  };
+  localStorage.setItem('insanity_state_v5', JSON.stringify(state));
+  showOverlay('Menerapkan pengaturan...', 1100, ()=>{ toast('Pengaturan tersimpan', true); writeLog('Apply: pointer=' + state.pointer + ' head=' + state.head); playSuccess(); });
+});
+
+resetBtn.addEventListener('click', ()=>{
+  if(!confirm('Reset semua setting ke default?')) return;
+  playSoftClick();
+  ptr.value = 250; ptrVal.textContent = '2.50';
+  head.value = 40; headVal.textContent = '40';
+  sensiBtns.forEach(x=>x.classList.remove('active'));
+  localStorage.removeItem('insanity_state_v5');
+  showOverlay('Reset ke default...', 700, ()=>{ toast('Reset sukses', true); writeLog('Reset to default'); playSuccess(); });
+});
+
+/* paste logo */
+pasteLogoBtn.addEventListener('click', ()=>{
+  const b = prompt('Tempel Base64 PNG (mulai dengan iVBOR...) atau Cancel:');
+  if(!b) return;
+  try{
+    const clean = b.trim();
+    logoPreview.style.backgroundImage = 'url(data:image/png;base64,' + clean + ')';
+    logoPreview.style.backgroundSize = 'cover';
+    const st = JSON.parse(localStorage.getItem('insanity_state_v5')||'{}');
+    st.logo = clean; localStorage.setItem('insanity_state_v5', JSON.stringify(st));
+    toast('Logo tersimpan (preview)', true);
+    writeLog('Logo custom dipaste');
+    playSoftClick();
+  }catch(e){
+    toast('Base64 tidak valid', false); playFail();
+  }
+});
+
+/* small init: restore UI if saved */
+(function restore(){
+  try{
+    const st = JSON.parse(localStorage.getItem('insanity_state_v5')||'{}');
+    if(st.pointer){ ptr.value = Math.round(st.pointer*100); ptrVal.textContent = st.pointer.toFixed(2); }
+    if(st.head){ head.value = st.head; headVal.textContent = st.head; }
+    if(st.logo){ logoPreview.style.backgroundImage = 'url(data:image/png;base64,' + st.logo + ')'; logoPreview.style.backgroundSize='cover'; }
+  }catch(e){}
+})();
+
+/* ensure audio context resumes on first gesture */
+['click','touchstart','keydown'].forEach(ev => window.addEventListener(ev, ()=>{ ensureAudio(); if(audioCtx && audioCtx.state==='suspended') audioCtx.resume(); }, { once:true }));
+
+</script>
+<!-- ========== END BAGIAN 3 ========== -->
